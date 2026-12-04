@@ -1,0 +1,10 @@
+{
+  "name": "ELDA Smart Booking",
+  "short_name": "ELDA Booking",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#17365d",
+  "description": "ELDA booking and staff assignment app",
+  "icons": []
+}

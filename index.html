@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17365d">
+<meta name="description" content="ELDA Smart Booking and Staff Assignment">
+<link rel="manifest" href="manifest.json">
+<title>ELDA Smart Booking</title>
+<style>
+:root{--navy:#17365d;--blue:#2563eb;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--green:#15803d;--amber:#b45309;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:white;padding:20px 16px 18px;position:sticky;top:0;z-index:3}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:980px;margin:auto}.brand{font-weight:800;letter-spacing:1px;font-size:22px}.tag{font-size:11px;color:#dbeafe}
+main{max-width:980px;margin:auto;padding:16px 14px 90px}.nav{display:flex;gap:8px;overflow:auto;padding:12px 0;position:sticky;top:74px;background:var(--bg);z-index:2}
+button,.tab{border:0;border-radius:12px;padding:11px 14px;font-weight:650;cursor:pointer}.tab{background:white;color:var(--muted);white-space:nowrap}.tab.active{background:var(--navy);color:white}
+.primary{background:var(--blue);color:white}.secondary{background:#e8eef8;color:var(--navy)}.danger{background:#fee2e2;color:var(--red)}.small{padding:7px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric,.panel,.booking{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 2px 8px #17203308}
+.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:27px;margin-top:4px}
+h2{font-size:19px;margin:10px 0 14px}h3{font-size:15px;margin:0 0 10px}
+.panel{margin:12px 0}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:white;font:inherit;color:var(--ink)}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.full{grid-column:1/-1}
+.badge{font-size:11px;border-radius:99px;padding:5px 9px;background:#e2e8f0;color:#334155}.ok{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}.bad{background:#fee2e2;color:#991b1b}
+.booking{margin:10px 0}.booking p{margin:5px 0;color:var(--muted);font-size:13px}.hidden{display:none!important}.empty{padding:25px;text-align:center;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.notice{padding:11px 13px;border-radius:12px;background:#eff6ff;color:#1e40af;font-size:13px;margin:10px 0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:4}
+footer span{font-size:11px;color:var(--muted);max-width:980px;width:100%;text-align:center}
+@media(max-width:560px){.formgrid{grid-template-columns:1fr}.grid{gap:8px}.metric{padding:12px}.metric strong{font-size:23px}main{padding:12px 10px 90px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">ELDA</div><div class="tag">SMART BOOKING & OPERATIONS</div></div><span class="badge ok">ADMIN APP</span></div></header>
+<main>
+<div class="nav">
+<button class="tab active" data-page="dashboard">Dashboard</button>
+<button class="tab" data-page="bookings">Bookings</button>
+<button class="tab" data-page="staff">Staff</button>
+<button class="tab" data-page="drivers">Drivers</button>
+<button class="tab" data-page="alerts">Notifications</button>
+</div>
+<section id="dashboard">
+<h2>Good day, Admin</h2>
+<div class="grid">
+<div class="metric"><small>Today's bookings</small><strong id="mToday">0</strong></div>
+<div class="metric"><small>Available staff</small><strong id="mStaff">0</strong></div>
+<div class="metric"><small>Pending assignment</small><strong id="mPending">0</strong></div>
+<div class="metric"><small>Completed sales (AED)</small><strong id="mSales">0</strong></div>
+</div>
+<div class="panel"><div class="row"><h3>Quick actions</h3><button class="primary" onclick="showPage('bookings');newBooking()">+ New booking</button></div>
+<p class="muted">Add a booking, check suggested staff and driver, then confirm the assignment.</p></div>
+<div class="panel"><h3>Upcoming bookings</h3><div id="upcoming"></div></div>
+<div class="notice">This starter app stores data on this device. To share live bookings across Admin's phone and computer, a secure shared database/hosting setup is needed.</div>
+</section>
+
+<section id="bookings" class="hidden">
+<div class="row"><h2>Bookings</h2><button class="primary" onclick="newBooking()">+ New booking</button></div>
+<div id="bookingForm" class="panel hidden">
+<h3 id="formTitle">New booking</h3>
+<form id="bookingEntry">
+<div class="formgrid">
+<div><label>Date *</label><input id="bDate" type="date" required></div>
+<div><label>Start time *</label><input id="bTime" type="time" required></div>
+<div><label>Client name *</label><input id="bClient" required placeholder="Client name"></div>
+<div><label>Contact</label><input id="bContact" placeholder="Phone / WhatsApp"></div>
+<div><label>Service *</label><select id="bService"><option>Massage Home Service</option><option>4-in-1 Combo</option><option>Foot Reflexology</option><option>Home Cleaning</option><option>Office Cleaning</option><option>Salon Service</option><option>Other</option></select></div>
+<div><label>Duration (minutes) *</label><input id="bDuration" type="number" min="15" step="15" value="90" required></div>
+<div><label>Amount (AED)</label><input id="bAmount" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Payment</label><select id="bPayment"><option>Pending</option><option>Paid</option><option>Partially Paid</option></select></div>
+<div class="full"><label>Location / area *</label><input id="bLocation" required placeholder="Area / client location"></div>
+<div><label>Service status</label><select id="bStatus"><option>New</option><option>Confirmed</option><option>Ongoing</option><option>Completed</option><option>Cancelled</option></select></div>
+<div><label>Notes</label><input id="bNotes" placeholder="Optional notes"></div>
+</div>
+<div class="actions"><button class="primary" type="submit">Save booking & suggest team</button><button type="button" class="secondary" onclick="closeForm()">Cancel</button></div>
+</form></div>
+<div id="bookingList"></div>
+</section>
+
+<section id="staff" class="hidden">
+<div class="row"><h2>Staff availability</h2><button class="primary" onclick="addPerson('staff')">+ Add staff</button></div>
+<div class="notice">Set each staff member's availability and service skills. The app avoids assigning staff with overlapping confirmed bookings.</div>
+<div id="staffList"></div>
+</section>
+
+<section id="drivers" class="hidden">
+<div class="row"><h2>Drivers</h2><button class="primary" onclick="addPerson('driver')">+ Add driver</button></div>
+<div id="driverList"></div>
+</section>
+
+<section id="alerts" class="hidden">
+<h2>Notifications</h2>
+<div class="notice">In-app alerts are recorded on this device. WhatsApp dispatch is prepared for Admin to copy and send. No automatic WhatsApp messages or SMS are sent.</div>
+<div id="alertList"></div>
+</section>
+</main>
+<footer><span>ELDA Smart Booking • Free starter PWA • Keep this device's browser data safe</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+let data=JSON.parse(localStorage.getItem('eldaData')||'null')||{
+ staff:['Michelle','Preet','Retchiel','Mae-Ann','Melisa','Carol','Jhony','Roset','Rose-Ann','Ramatu','Rahmah'].map(name=>({name,status:'Available',skills:'Massage, Cleaning'})),
+ drivers:['Sultan','Qaiser','Sheraz'].map(name=>({name,status:'Available',vehicle:'OK'})), bookings:[], alerts:[]
+};
+function save(){localStorage.setItem('eldaData',JSON.stringify(data));render()}
+function showPage(p){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(p).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===p));render()}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showPage(t.dataset.page)));
+function durationEnd(date,time,duration){let d=new Date(date+'T'+time);return d.getTime()+Number(duration)*60000}
+function overlaps(a,b){let s1=new Date(a.date+'T'+a.time).getTime(),e1=durationEnd(a.date,a.time,a.duration);let s2=new Date(b.date+'T'+b.time).getTime(),e2=durationEnd(b.date,b.time,b.duration);return s1<e2&&s2<e1}
+function availableStaff(b){return data.staff.filter(s=>s.status==='Available'&&!data.bookings.some(x=>x.id!==b.id&&x.staff===s.name&&x.status!=='Cancelled'&&overlaps(b,x)))}
+function availableDrivers(b){return data.drivers.filter(d=>d.status==='Available'&&d.vehicle==='OK'&&!data.bookings.some(x=>x.id!==b.id&&x.driver===d.name&&x.status!=='Cancelled'&&overlaps(b,x)))}
+function newBooking(){ $('bookingForm').classList.remove('hidden');$('bookingEntry').reset();$('bDate').value=today();$('bDuration').value=90;$('formTitle').textContent='New booking';window.scrollTo({top:0,behavior:'smooth'})}
+function closeForm(){$('bookingForm').classList.add('hidden')}
+$('bookingEntry').addEventListener('submit',e=>{e.preventDefault();let b={id:'ELDA-'+String(Date.now()).slice(-7),date:$('bDate').value,time:$('bTime').value,client:$('bClient').value.trim(),contact:$('bContact').value,service:$('bService').value,duration:Number($('bDuration').value),amount:Number($('bAmount').value||0),payment:$('bPayment').value,location:$('bLocation').value,status:$('bStatus').value,notes:$('bNotes').value,staff:'',driver:''};let ss=availableStaff(b),dd=availableDrivers(b);b.suggestedStaff=ss[0]?.name||'';b.suggestedDriver=dd[0]?.name||'';data.bookings.push(b);data.alerts.unshift({time:new Date().toLocaleString(),text:`New booking ${b.id} saved. Suggested staff: ${b.suggestedStaff||'None'}; driver: ${b.suggestedDriver||'None'}.`});closeForm();save()});
+function assignTeam(id){let b=data.bookings.find(x=>x.id===id);if(!b)return;let ss=availableStaff(b),dd=availableDrivers(b);let s=prompt('Available staff: '+(ss.map(x=>x.name).join(', ')||'None')+'\\nEnter staff name to confirm:',b.suggestedStaff||ss[0]?.name||'');if(s===null)return;if(s&&!ss.some(x=>x.name.toLowerCase()===s.toLowerCase())){alert('That staff member is not available for this time slot.');return}let d=prompt('Available drivers: '+(dd.map(x=>x.name).join(', ')||'None')+'\\nEnter driver name to confirm:',b.suggestedDriver||dd[0]?.name||'');if(d===null)return;if(d&&!dd.some(x=>x.name.toLowerCase()===d.toLowerCase())){alert('That driver is not available for this time slot.');return}b.staff=s;b.driver=d;b.status=b.status==='New'?'Confirmed':b.status;data.alerts.unshift({time:new Date().toLocaleString(),text:`${b.id} assignment confirmed: ${s||'No staff'} / ${d||'No driver'}.`});save()}
+function dispatch(id){let b=data.bookings.find(x=>x.id===id);let msg=`ELDA BOOKING\\nClient: ${b.client}\\nService: ${b.service}\\nDate/time: ${b.date} ${b.time}\\nDuration: ${b.duration} minutes\\nStaff: ${b.staff||'To be assigned'}\\nDriver: ${b.driver||'To be assigned'}\\nLocation: ${b.location}`;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(msg).then(()=>alert('Dispatch message copied. Paste it into WhatsApp.')).catch(()=>prompt('Copy dispatch message:',msg))}else prompt('Copy dispatch message:',msg)}
+function updateStatus(id){let b=data.bookings.find(x=>x.id===id);let v=prompt('Enter status: New, Confirmed, Ongoing, Completed, Cancelled',b.status);if(!v)return;let valid=['New','Confirmed','Ongoing','Completed','Cancelled'];if(!valid.includes(v)){alert('Please use one of the listed statuses.');return}b.status=v;data.alerts.unshift({time:new Date().toLocaleString(),text:`${b.id} status changed to ${v}.`});save()}
+function removeBooking(id){if(confirm('Delete this booking?')){data.bookings=data.bookings.filter(b=>b.id!==id);save()}}
+function addPerson(type){let name=prompt(type==='staff'?'Staff name:':'Driver name:');if(!name?.trim())return;if(type==='staff')data.staff.push({name:name.trim(),status:'Available',skills:'Edit skills'});else data.drivers.push({name:name.trim(),status:'Available',vehicle:'OK'});save()}
+function setPerson(type,name,field,value){let arr=type==='staff'?data.staff:data.drivers;let p=arr.find(x=>x.name===name);if(p){p[field]=value;save()}}
+function render(){
+let todayBookings=data.bookings.filter(b=>b.date===today()&&b.status!=='Cancelled');
+$('mToday').textContent=todayBookings.length;$('mStaff').textContent=data.staff.filter(s=>s.status==='Available').length;$('mPending').textContent=data.bookings.filter(b=>!b.staff||!b.driver).length;$('mSales').textContent=data.bookings.filter(b=>b.status==='Completed').reduce((a,b)=>a+b.amount,0).toFixed(0);
+let upcoming=[...data.bookings].filter(b=>b.status!=='Cancelled').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,5);$('upcoming').innerHTML=upcoming.length?upcoming.map(card).join(''):'<div class="empty">No bookings yet.</div>';
+$('bookingList').innerHTML=data.bookings.length?[...data.bookings].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(card).join(''):'<div class="empty">No bookings yet. Tap “New booking” to start.</div>';
+$('staffList').innerHTML=data.staff.map(s=>`<div class="booking"><div class="row"><b>${esc(s.name)}</b><select onchange="setPerson('staff','${js(s.name)}','status',this.value)"><option ${s.status==='Available'?'selected':''}>Available</option><option ${s.status==='Busy'?'selected':''}>Busy</option><option ${s.status==='Day Off'?'selected':''}>Day Off</option></select></div><label>Skills / services</label><input value="${esc(s.skills||'')}" onchange="setPerson('staff','${js(s.name)}','skills',this.value)"></div>`).join('');
+$('driverList').innerHTML=data.drivers.map(d=>`<div class="booking"><div class="row"><b>${esc(d.name)}</b><select onchange="setPerson('driver','${js(d.name)}','status',this.value)"><option ${d.status==='Available'?'selected':''}>Available</option><option ${d.status==='Busy'?'selected':''}>Busy</option><option ${d.status==='Day Off'?'selected':''}>Day Off</option></select></div><label>Vehicle status</label><select onchange="setPerson('driver','${js(d.name)}','vehicle',this.value)"><option ${d.vehicle==='OK'?'selected':''}>OK</option><option ${d.vehicle==='Not Available'?'selected':''}>Not Available</option></select></div>`).join('');
+$('alertList').innerHTML=data.alerts.length?data.alerts.map(a=>`<div class="booking"><small class="muted">${esc(a.time)}</small><p>${esc(a.text)}</p></div>`).join(''):'<div class="empty">No notifications yet.</div>';
+}
+function card(b){let ss=availableStaff(b),dd=availableDrivers(b);let statusClass=b.status==='Completed'?'ok':b.status==='Cancelled'?'bad':'warn';return `<div class="booking"><div class="row"><b>${esc(b.client)}</b><span class="badge ${statusClass}">${esc(b.status)}</span></div><p>${esc(b.date)} • ${esc(b.time)} • ${esc(b.service)} (${b.duration} min)</p><p>${esc(b.location)} • AED ${Number(b.amount||0).toFixed(2)} • ${esc(b.payment)}</p><p>Suggested: <b>${esc(b.staff||b.suggestedStaff||'No staff')}</b> / <b>${esc(b.driver||b.suggestedDriver||'No driver')}</b></p><div class="actions"><button class="primary small" onclick="assignTeam('${b.id}')">Assign / confirm</button><button class="secondary small" onclick="dispatch('${b.id}')">Copy WhatsApp</button><button class="secondary small" onclick="updateStatus('${b.id}')">Update status</button><button class="danger small" onclick="removeBooking('${b.id}')">Delete</button></div></div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function js(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+render();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
