@@ -1,111 +1,75 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#6d4b7d"><title>ELDA Smart Booking</title>
-<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6d4b7d"><title>ELDA Smart Booking</title><link rel="manifest" href="manifest.json">
 <style>
 :root{--p:#6d4b7d;--bg:#f7f5f8;--ink:#27222b;--muted:#716b75;--line:#e7e0e9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:var(--p);color:white;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:20px;margin:0}main{max-width:1050px;margin:22px auto;padding:0 14px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #20102a0a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+header{background:var(--p);color:white;padding:18px 20px;display:flex;justify-content:space-between;gap:12px}
+h1{font-size:20px;margin:0}main{max-width:1050px;margin:22px auto;padding:0 14px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
 input,select,textarea,button{font:inherit;padding:11px;border:1px solid #d8cfdd;border-radius:9px;width:100%;background:white;color:var(--ink)}
-button{background:var(--p);color:white;border:0;font-weight:650;cursor:pointer}button.secondary{background:#eee8f1;color:var(--ink)}button.danger{background:#a33c49}
+button{background:var(--p);color:white;border:0;font-weight:650;cursor:pointer}button.secondary{background:#eee8f1;color:var(--ink)}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}nav button{width:auto;padding:9px 14px}
-.small{font-size:13px;color:var(--muted)}.hidden{display:none!important}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}
+.small{font-size:13px;color:var(--muted)}.hidden{display:none!important}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 .status{display:inline-block;background:#eee8f1;padding:3px 8px;border-radius:20px;font-size:12px}
 #message{padding:10px;border-radius:9px;margin-bottom:12px;background:#f0eaf4;color:#4c3657}
-@media(max-width:600px){header{align-items:flex-start;flex-direction:column}table{font-size:12px}th,td{padding:7px}}
-</style>
-</head>
-<body>
+@media(max-width:600px){header{flex-direction:column}table{font-size:12px}th,td{padding:7px}}
+</style></head><body>
 <header><div><h1>ELDA Smart Booking</h1><div class="small" style="color:#eee">Beauty • Massage • Home Services</div></div><div id="who" class="small"></div></header>
-<main>
-<div id="message" class="hidden"></div>
-<section id="setup" class="card">
-<h2>Connect ELDA database</h2>
-<p class="small">Enter the Supabase Project URL and Publishable key. These are public client settings; never enter a secret/service-role key here.</p>
+<main><div id="message" class="hidden"></div>
+<section id="setup" class="card"><h2>Connect ELDA database</h2>
+<p class="small">Enter the Supabase Project URL and Publishable key. Never enter a secret/service-role key here.</p>
 <label>Supabase Project URL</label><input id="projectUrl" placeholder="https://your-project.supabase.co">
 <label>Supabase Publishable key</label><input id="publishableKey" placeholder="sb_publishable_...">
-<button id="saveConfig" style="margin-top:12px">Connect</button>
-<p class="small">This browser saves only these public connection settings. Your password is handled by Supabase Auth.</p>
-</section>
-<section id="auth" class="card hidden">
-<h2>Sign in to ELDA</h2>
-<label>Email</label><input id="email" type="email" autocomplete="username">
-<label>Password</label><input id="password" type="password" autocomplete="current-password">
-<button id="login" style="margin-top:12px">Sign in</button>
-<p class="small">User accounts must be created by the ELDA administrator in Supabase Authentication. Public sign-up is disabled in this app.</p>
-</section>
-<section id="app" class="hidden">
-<div class="card">
-<div class="row"><div><h2 id="welcome" style="margin:0">Dashboard</h2><div class="small" id="roleText"></div></div><button id="logout" class="secondary" style="max-width:130px">Sign out</button></div>
-</div>
-<nav id="tabs"></nav>
-<section id="dashboard" class="card"></section>
-<section id="bookings" class="card hidden"></section>
-<section id="people" class="card hidden"></section>
-</section>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-let sb=null, me=null, profile=null;
-const $=id=>document.getElementById(id);
-const msg=(s,err=false)=>{ $('message').textContent=s; $('message').classList.remove('hidden'); $('message').style.background=err?'#fbe9e9':'#f0eaf4'; $('message').style.color=err?'#8c2632':'#4c3657'; };
+<button id="saveConfig" style="margin-top:12px">Connect</button></section>
+<section id="auth" class="card hidden"><h2>Sign in to ELDA</h2><label>Email</label><input id="email" type="email" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="login" style="margin-top:12px">Sign in</button>
+<p class="small">User accounts must be created by the ELDA administrator in Supabase Authentication.</p></section>
+<section id="app" class="hidden"><div class="card"><div class="row"><div><h2 id="welcome" style="margin:0">Dashboard</h2><div class="small" id="roleText"></div></div><button id="logout" class="secondary" style="max-width:130px">Sign out</button></div></div>
+<nav id="tabs"></nav><section id="dashboard" class="card"></section><section id="bookings" class="card hidden"></section><section id="people" class="card hidden"></section></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+let sb=null,me=null,profile=null;const $=id=>document.getElementById(id);
+const msg=(s,err=false)=>{$('message').textContent=s;$('message').classList.remove('hidden');$('message').style.background=err?'#fbe9e9':'#f0eaf4';$('message').style.color=err?'#8c2632':'#4c3657'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function show(which){['dashboard','bookings','people'].forEach(x=>$(x).classList.toggle('hidden',x!==which));}
-function connect(url,key){sb=window.supabase.createClient(url,key); $('setup').classList.add('hidden'); $('auth').classList.remove('hidden'); restore();}
-$('saveConfig').onclick=()=>{let u=$('projectUrl').value.trim(),k=$('publishableKey').value.trim();if(!u.startsWith('https://')||!k.startsWith('sb_publishable_'))return msg('Check the Project URL and Publishable key. Do not use a secret key.',true);localStorage.setItem('elda_url',u);localStorage.setItem('elda_key',k);connect(u,k);};
-$('login').onclick=async()=>{let {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)return msg(error.message,true);await loadApp();};
-$('logout').onclick=async()=>{await sb.auth.signOut();location.reload();};
-async function restore(){let {data}=await sb.auth.getSession();if(data.session)await loadApp();}
-async function loadApp(){
- const {data:{user},error}=await sb.auth.getUser();if(error||!user){$('auth').classList.remove('hidden');return;}
- me=user;
- const {data:p,error:pe}=await sb.from('profiles').select('id,full_name,role').eq('id',user.id).single();
- if(pe||!p){msg('Your account profile is not ready. Ask the ELDA admin to create your profile and assign a role.',true);return;}
- profile=p;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=p.full_name+' • '+p.role;$('welcome').textContent='Welcome, '+(p.full_name||'ELDA user');$('roleText').textContent='Access: '+p.role;
- const tabs=[['dashboard','Dashboard'],['bookings','Bookings']];if(p.role==='admin')tabs.push(['people','Staff & Drivers']);
- $('tabs').innerHTML=tabs.map(([id,n])=>`<button data-tab="${id}" class="secondary">${n}</button>`).join('');
- $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{show(b.dataset.tab);if(b.dataset.tab==='dashboard')dashboard();if(b.dataset.tab==='bookings')bookingPage();if(b.dataset.tab==='people')peoplePage();});
- await dashboard();show('dashboard');
-}
-async function dashboard(){
- const {data,error}=await sb.from('bookings').select('id,client_name,service,booking_date,booking_time,status,amount,payment_status').order('booking_date',{ascending:false}).limit(100);
- if(error){$('dashboard').innerHTML='<h3>Dashboard</h3><p>'+esc(error.message)+'</p>';return;}
- let completed=(data||[]).filter(x=>x.status==='Completed').reduce((a,x)=>a+Number(x.amount||0),0);
- $('dashboard').innerHTML=`<h3>Booking overview</h3><div class="grid"><div class="card"><div class="small">Visible bookings</div><h2>${data.length}</h2></div><div class="card"><div class="small">Completed sales (SAR)</div><h2>${completed.toFixed(2)}</h2></div></div><p class="small">Staff and drivers see only bookings assigned to their own account. Admin sees all bookings.</p>`;
-}
-async function peoplePage(){
- const {data,error}=await sb.from('profiles').select('id,full_name,role').in('role',['staff','driver']).order('full_name');
- $('people').innerHTML='<h3>Staff & Drivers</h3>'+(error?'<p>'+esc(error.message)+'</p>':`<table><tr><th>Name</th><th>Role</th><th>User ID</th></tr>${(data||[]).map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.role)}</td><td class="small">${esc(p.id)}</td></tr>`).join('')}</table><p class="small">Create login accounts in Supabase Authentication first, then assign their profile role using the SQL instructions in the setup guide.</p>`);
-}
-async function bookingPage(){
- let isAdmin=profile.role==='admin';
- let form=isAdmin?`<h3>Add booking</h3><div class="grid">
- <div><label>Client name</label><input id="bClient"></div><div><label>Service</label><select id="bService"><option>Massage home service</option><option>4-in-1 Combo (90 min)</option><option>Foot Reflexology</option><option>Home Cleaning</option><option>Office Cleaning</option><option>Salon Service</option></select></div>
- <div><label>Date</label><input id="bDate" type="date"></div><div><label>Time</label><input id="bTime" type="time"></div>
- <div><label>Amount (SAR)</label><input id="bAmount" type="number" min="0" step=".01"></div><div><label>Payment status</label><select id="bPayment"><option>Pending</option><option>Paid</option></select></div>
- <div><label>Staff account</label><select id="bStaff"><option value="">Unassigned</option></select></div><div><label>Driver account</label><select id="bDriver"><option value="">Unassigned</option></select></div>
- <div><label>Pickup / dispatch notes</label><textarea id="bNotes"></textarea></div></div><button id="addBooking" style="margin-top:12px">Save booking</button>`:'<h3>My assigned bookings</h3>';
- $('bookings').innerHTML=form+'<h3>Bookings</h3><div id="bookingList" class="small">Loading…</div>';
- if(isAdmin){
-  const {data:ps}=await sb.from('profiles').select('id,full_name,role').in('role',['staff','driver']);
-  (ps||[]).filter(p=>p.role==='staff').forEach(p=>$('bStaff').insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(p.full_name)}</option>`));
-  (ps||[]).filter(p=>p.role==='driver').forEach(p=>$('bDriver').insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(p.full_name)}</option>`));
-  $('addBooking').onclick=async()=>{
-   const payload={client_name:$('bClient').value.trim(),service:$('bService').value,booking_date:$('bDate').value,booking_time:$('bTime').value,amount:Number($('bAmount').value||0),payment_status:$('bPayment').value,status:'Confirmed',staff_id:$('bStaff').value||null,driver_id:$('bDriver').value||null,dispatch_notes:$('bNotes').value.trim(),created_by:me.id};
-   if(!payload.client_name||!payload.booking_date||!payload.booking_time)return msg('Please enter client name, date and time.',true);
-   const {error}=await sb.from('bookings').insert(payload);if(error)return msg(error.message,true);msg('Booking saved.');await bookingPage();await dashboard();
-  };
- }
- const {data,error}=await sb.from('bookings').select('id,client_name,service,booking_date,booking_time,status,amount,payment_status,dispatch_notes').order('booking_date',{ascending:false}).limit(100);
- $('bookingList').innerHTML=error?esc(error.message):((data||[]).length?`<table><tr><th>Date / Time</th><th>Client / Service</th><th>Status</th><th>Payment</th><th>Amount</th></tr>${data.map(b=>`<tr><td>${esc(b.booking_date)}<br>${esc(b.booking_time)}</td><td><b>${esc(b.client_name)}</b><br>${esc(b.service)}<br><span class="small">${esc(b.dispatch_notes)}</span></td><td><span class="status">${esc(b.status)}</span></td><td>${esc(b.payment_status)}</td><td>${Number(b.amount||0).toFixed(2)}</td></tr>`).join('')}</table>`:'No bookings yet.');
-}
-const savedUrl=localStorage.getItem('elda_url'),savedKey=localStorage.getItem('elda_key');
-if(savedUrl&&savedKey){$('projectUrl').value=savedUrl;$('publishableKey').value=savedKey;connect(savedUrl,savedKey);}
+function show(which){['dashboard','bookings','people'].forEach(x=>$(x).classList.toggle('hidden',x!==which))}
+function connect(url,key){sb=window.supabase.createClient(url,key);$('setup').classList.add('hidden');$('auth').classList.remove('hidden');restore()}
+$('saveConfig').onclick=()=>{let u=$('projectUrl').value.trim(),k=$('publishableKey').value.trim();if(!u.startsWith('https://')||!k.startsWith('sb_publishable_'))return msg('Check the Project URL and Publishable key. Do not use a secret key.',true);localStorage.setItem('elda_url',u);localStorage.setItem('elda_key',k);connect(u,k)};
+$('login').onclick=async()=>{let {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)return msg(error.message,true);await loadApp()};
+$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function restore(){let {data}=await sb.auth.getSession();if(data.session)await loadApp()}
+async function loadApp(){const {data:{user},error}=await sb.auth.getUser();if(error||!user){$('auth').classList.remove('hidden');return}me=user;
+const {data:p,error:pe}=await sb.from('profiles').select('id,full_name,role').eq('id',user.id).single();if(pe||!p){msg('Your account profile is not ready. Ask the ELDA admin to check your profile.',true);return}
+profile=p;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('who').textContent=p.full_name+' • '+p.role;$('welcome').textContent='Welcome, '+(p.full_name||'ELDA user');$('roleText').textContent='Access: '+p.role;
+const tabs=[['dashboard','Dashboard'],['bookings','Bookings']];if(p.role==='admin')tabs.push(['people','Staff & Drivers']);
+$('tabs').innerHTML=tabs.map(([id,n])=>`<button data-tab="${id}" class="secondary">${n}</button>`).join('');
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{show(b.dataset.tab);if(b.dataset.tab==='dashboard')dashboard();if(b.dataset.tab==='bookings')bookingPage();if(b.dataset.tab==='people')peoplePage()});
+await dashboard();show('dashboard')}
+async function dashboard(){const {data,error}=await sb.from('bookings').select('id,client_name,service,booking_date,booking_time,status,amount,payment_status').order('booking_date',{ascending:false}).limit(100);
+if(error){$('dashboard').innerHTML='<h3>Dashboard</h3><p>'+esc(error.message)+'</p>';return}
+let completed=(data||[]).filter(x=>x.status==='Completed').reduce((a,x)=>a+Number(x.amount||0),0);
+$('dashboard').innerHTML=`<h3>Booking overview</h3><div class="grid"><div class="card"><div class="small">Visible bookings</div><h2>${data.length}</h2></div><div class="card"><div class="small">Completed sales (SAR)</div><h2>${completed.toFixed(2)}</h2></div></div><p class="small">Staff and drivers see only bookings assigned to their own account. Admin sees all bookings.</p>`}
+async function peoplePage(){const {data,error}=await sb.from('profiles').select('id,full_name,role').in('role',['staff','driver']).order('full_name');
+$('people').innerHTML='<h3>Staff & Drivers</h3>'+(error?'<p>'+esc(error.message)+'</p>':`<table><tr><th>Name</th><th>Role</th><th>User ID</th></tr>${(data||[]).map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.role)}</td><td class="small">${esc(p.id)}</td></tr>`).join('')}</table><p class="small">Create login accounts in Supabase Authentication first, then assign their profile role.</p>`)}
+async function bookingPage(){let isAdmin=profile.role==='admin';
+let form=isAdmin?`<h3>Add booking</h3><div class="grid">
+<div><label>Client name</label><input id="bClient"></div><div><label>Client contact number</label><input id="bPhone" type="tel" placeholder="+971..."></div>
+<div><label>Client address / location</label><textarea id="bAddress" rows="2" placeholder="Enter client location"></textarea></div>
+<div><label>Service</label><select id="bService"><option>Massage home service</option><option>4-in-1 Combo (90 min)</option><option>Foot Reflexology</option><option>Home Cleaning</option><option>Office Cleaning</option><option>Salon Service</option></select></div>
+<div><label>Date</label><input id="bDate" type="date"></div><div><label>Time</label><input id="bTime" type="time"></div>
+<div><label>Amount (SAR)</label><input id="bAmount" type="number" min="0" step=".01"></div><div><label>Payment status</label><select id="bPayment"><option>Pending</option><option>Paid</option></select></div>
+<div><label>Staff account</label><select id="bStaff"><option value="">Unassigned</option></select></div><div><label>Driver account</label><select id="bDriver"><option value="">Unassigned</option></select></div>
+<div><label>Pickup / dispatch notes</label><textarea id="bNotes"></textarea></div></div><button id="addBooking" style="margin-top:12px">Save booking</button>`:'<h3>My assigned bookings</h3>';
+$('bookings').innerHTML=form+'<h3>Bookings</h3><div id="bookingList" class="small">Loading…</div>';
+if(isAdmin){const {data:ps}=await sb.from('profiles').select('id,full_name,role').in('role',['staff','driver']);
+(ps||[]).filter(p=>p.role==='staff').forEach(p=>$('bStaff').insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(p.full_name)}</option>`));
+(ps||[]).filter(p=>p.role==='driver').forEach(p=>$('bDriver').insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(p.full_name)}</option>`));
+$('addBooking').onclick=async()=>{const payload={client_name:$('bClient').value.trim(),client_phone:$('bPhone').value.trim(),client_address:$('bAddress').value.trim(),service:$('bService').value,booking_date:$('bDate').value,booking_time:$('bTime').value,amount:Number($('bAmount').value||0),payment_status:$('bPayment').value,status:'Confirmed',staff_id:$('bStaff').value||null,driver_id:$('bDriver').value||null,dispatch_notes:$('bNotes').value.trim(),created_by:me.id};
+if(!payload.client_name||!payload.booking_date||!payload.booking_time)return msg('Please enter client name, date and time.',true);
+const {error}=await sb.from('bookings').insert(payload);if(error)return msg(error.message,true);msg('Booking saved.');await bookingPage();await dashboard()}}
+const {data,error}=await sb.from('bookings').select('id,client_name,client_phone,client_address,service,booking_date,booking_time,status,amount,payment_status,dispatch_notes').order('booking_date',{ascending:false}).limit(100);
+$('bookingList').innerHTML=error?esc(error.message):((data||[]).length?`<table><tr><th>Date / Time</th><th>Client / Service / Contact</th><th>Location / Dispatch</th><th>Status</th><th>Payment</th><th>Amount</th></tr>${data.map(b=>`<tr><td>${esc(b.booking_date)}<br>${esc(b.booking_time)}</td><td><b>${esc(b.client_name)}</b><br>${esc(b.service)}<br><span class="small">Phone: ${esc(b.client_phone||'Not provided')}</span></td><td>${esc(b.client_address||'No address provided')}<br><span class="small">${esc(b.dispatch_notes)}</span></td><td><span class="status">${esc(b.status)}</span></td><td>${esc(b.payment_status)}</td><td>${Number(b.amount||0).toFixed(2)}</td></tr>`).join('')}</table>`:'No bookings yet.')}
+const savedUrl=localStorage.getItem('elda_url'),savedKey=localStorage.getItem('elda_key');if(savedUrl&&savedKey){$('projectUrl').value=savedUrl;$('publishableKey').value=savedKey;connect(savedUrl,savedKey)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script>
-</body></html>
+</script></body></html>
