@@ -49,7 +49,7 @@ await dashboard();show('dashboard')}
 async function dashboard(){const {data,error}=await sb.from('bookings').select('id,client_name,service,booking_date,booking_time,status,amount,payment_status').order('booking_date',{ascending:false}).limit(100);
 if(error){$('dashboard').innerHTML='<h3>Dashboard</h3><p>'+esc(error.message)+'</p>';return}
 let completed=(data||[]).filter(x=>x.status==='Completed').reduce((a,x)=>a+Number(x.amount||0),0);
-$('dashboard').innerHTML=`<h3>Booking overview</h3><div class="grid"><div class="card"><div class="small">Visible bookings</div><h2>${data.length}</h2></div><div class="card"><div class="small">Completed sales (SAR)</div><h2>${completed.toFixed(2)}</h2></div></div><p class="small">Staff and drivers see only bookings assigned to their own account. Admin sees all bookings.</p>`}
+$('dashboard').innerHTML=`<h3>Booking overview</h3><div class="grid"><div class="card"><div class="small">Visible bookings</div><h2>${data.length}</h2></div><div class="card"><div class="small">Completed sales (AED)</div><h2>${completed.toFixed(2)}</h2></div></div><p class="small">Staff and drivers see only bookings assigned to their own account. Admin sees all bookings.</p>`}
 async function peoplePage(){const {data,error}=await sb.from('profiles').select('id,full_name,role').in('role',['staff','driver']).order('full_name');
 $('people').innerHTML='<h3>Staff & Drivers</h3>'+(error?'<p>'+esc(error.message)+'</p>':`<table><tr><th>Name</th><th>Role</th><th>User ID</th></tr>${(data||[]).map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.role)}</td><td class="small">${esc(p.id)}</td></tr>`).join('')}</table><p class="small">Create login accounts in Supabase Authentication first, then assign their profile role.</p>`)}
 async function bookingPage(){let isAdmin=profile.role==='admin';
@@ -58,18 +58,35 @@ let form=isAdmin?`<h3>Add booking</h3><div class="grid">
 <div><label>Client address / location</label><textarea id="bAddress" rows="2" placeholder="Enter client location"></textarea></div>
 <div><label>Service</label><select id="bService"><option>Massage home service</option><option>4-in-1 Combo (90 min)</option><option>Foot Reflexology</option><option>Home Cleaning</option><option>Office Cleaning</option><option>Salon Service</option></select></div>
 <div><label>Date</label><input id="bDate" type="date"></div><div><label>Time</label><input id="bTime" type="time"></div>
-<div><label>Amount (SAR)</label><input id="bAmount" type="number" min="0" step=".01"></div><div><label>Payment status</label><select id="bPayment"><option>Pending</option><option>Paid</option></select></div>
+<div><label>Amount (AED)</label><input id="bAmount" type="number" min="0" step=".01"></div><div><label>Payment status</label><select id="bPayment"><option>Pending</option><option>Paid</option></select></div>
 <div><label>Staff account</label><select id="bStaff"><option value="">Unassigned</option></select></div><div><label>Driver account</label><select id="bDriver"><option value="">Unassigned</option></select></div>
 <div><label>Pickup / dispatch notes</label><textarea id="bNotes"></textarea></div></div><button id="addBooking" style="margin-top:12px">Save booking</button>`:'<h3>My assigned bookings</h3>';
 $('bookings').innerHTML=form+'<h3>Bookings</h3><div id="bookingList" class="small">Loading…</div>';
 if(isAdmin){const {data:ps}=await sb.from('profiles').select('id,full_name,role').in('role',['staff','driver']);
 (ps||[]).filter(p=>p.role==='staff').forEach(p=>$('bStaff').insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(p.full_name)}</option>`));
 (ps||[]).filter(p=>p.role==='driver').forEach(p=>$('bDriver').insertAdjacentHTML('beforeend',`<option value="${p.id}">${esc(p.full_name)}</option>`));
-$('addBooking').onclick=async()=>{const payload={client_name:$('bClient').value.trim(),client_phone:$('bPhone').value.trim(),client_address:$('bAddress').value.trim(),service:$('bService').value,booking_date:$('bDate').value,booking_time:$('bTime').value,amount:Number($('bAmount').value||0),payment_status:$('bPayment').value,status:'Confirmed',staff_id:$('bStaff').value||null,driver_id:$('bDriver').value||null,dispatch_notes:$('bNotes').value.trim(),created_by:me.id};
+$('addBooking').onclick=async()=>{
+const phone=$('bPhone').value.trim();
+const payload={client_name:$('bClient').value.trim(),client_address:$('bAddress').value.trim(),service:$('bService').value,booking_date:$('bDate').value,booking_time:$('bTime').value,amount:Number($('bAmount').value||0),payment_status:$('bPayment').value,status:'Confirmed',staff_id:$('bStaff').value||null,driver_id:$('bDriver').value||null,dispatch_notes:$('bNotes').value.trim(),created_by:me.id};
 if(!payload.client_name||!payload.booking_date||!payload.booking_time)return msg('Please enter client name, date and time.',true);
-const {error}=await sb.from('bookings').insert(payload);if(error)return msg(error.message,true);msg('Booking saved.');await bookingPage();await dashboard()}}
-const {data,error}=await sb.from('bookings').select('id,client_name,client_phone,client_address,service,booking_date,booking_time,status,amount,payment_status,dispatch_notes').order('booking_date',{ascending:false}).limit(100);
-$('bookingList').innerHTML=error?esc(error.message):((data||[]).length?`<table><tr><th>Date / Time</th><th>Client / Service / Contact</th><th>Location / Dispatch</th><th>Status</th><th>Payment</th><th>Amount</th></tr>${data.map(b=>`<tr><td>${esc(b.booking_date)}<br>${esc(b.booking_time)}</td><td><b>${esc(b.client_name)}</b><br>${esc(b.service)}<br><span class="small">Phone: ${esc(b.client_phone||'Not provided')}</span></td><td>${esc(b.client_address||'No address provided')}<br><span class="small">${esc(b.dispatch_notes)}</span></td><td><span class="status">${esc(b.status)}</span></td><td>${esc(b.payment_status)}</td><td>${Number(b.amount||0).toFixed(2)}</td></tr>`).join('')}</table>`:'No bookings yet.')}
+const {data:created,error}=await sb.from('bookings').insert(payload).select('id').single();
+if(error)return msg(error.message,true);
+if(phone){
+  const {error:privateError}=await sb.from('booking_private').insert({booking_id:created.id,client_phone:phone});
+  if(privateError){msg('Booking saved, but the private phone number was not saved: '+privateError.message,true);await bookingPage();await dashboard();return}
+}
+msg('Booking saved.');await bookingPage();await dashboard()
+}}
+const {data,error}=await sb.from('bookings').select('id,client_name,client_address,service,booking_date,booking_time,status,amount,payment_status,dispatch_notes').order('booking_date',{ascending:false}).limit(100);
+if(error){$('bookingList').innerHTML=esc(error.message);return}
+let phoneByBooking={};
+if(isAdmin&&(data||[]).length){
+  const ids=data.map(b=>b.id);
+  const {data:privateRows,error:privateError}=await sb.from('booking_private').select('booking_id,client_phone').in('booking_id',ids);
+  if(privateError){$('bookingList').innerHTML='Could not load private contact numbers: '+esc(privateError.message);return}
+  (privateRows||[]).forEach(r=>phoneByBooking[r.booking_id]=r.client_phone);
+}
+$('bookingList').innerHTML=((data||[]).length?`<table><tr><th>Date / Time</th><th>Client / Service${isAdmin?' / Contact':''}</th><th>Location / Dispatch</th><th>Status</th><th>Payment</th><th>Amount</th></tr>${data.map(b=>`<tr><td>${esc(b.booking_date)}<br>${esc(b.booking_time)}</td><td><b>${esc(b.client_name)}</b><br>${esc(b.service)}${isAdmin?`<br><span class="small">Phone: ${esc(phoneByBooking[b.id]||'Not provided')}</span>`:''}</td><td>${esc(b.client_address||'No address provided')}<br><span class="small">${esc(b.dispatch_notes)}</span></td><td><span class="status">${esc(b.status)}</span></td><td>${esc(b.payment_status)}</td><td>${Number(b.amount||0).toFixed(2)}</td></tr>`).join('')}</table>`:'No bookings yet.')}
 const savedUrl=localStorage.getItem('elda_url'),savedKey=localStorage.getItem('elda_key');if(savedUrl&&savedKey){$('projectUrl').value=savedUrl;$('publishableKey').value=savedKey;connect(savedUrl,savedKey)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
